@@ -45,7 +45,7 @@ export default {
       return this.$store.getters.allPosts;
     }
   },
-  methods: {
+  methods: { // these commits need to be in actions and instead of these need to be the actions like act; there is an example for it in praks materials
     likePost(index) {
       this.$store.commit('likePost', index);
     },
