@@ -1,0 +1,157 @@
+const express = require('express');
+const pool = require('./database');
+const cors = require('cors');
+const bcrypt = require('bcrypt');
+const cookieParser = require('cookie-parser');
+const jwt = require('jsonwebtoken');
+
+const port = process.env.PORT || 3000;
+
+const app = express();
+
+app.use(cors({ origin: 'http://localhost:8080', credentials: true }));
+// We need to include "credentials: true" to allow cookies to be represented  
+// Also "credentials: 'include'" need to be added in Fetch API in the Vue.js App
+
+app.use(express.json()); // Parses incoming requests with JSON payloads and is based on body-parser.
+app.use(cookieParser()); // Parse Cookie header and populate req.cookies with an object keyed by the cookie names.
+
+const secret = "gdgdhdbcb770785rgdzqws"; // use a stronger secret
+const maxAge = 60 * 60; //unlike cookies, the expiresIn in jwt token is calculated by seconds not milliseconds
+
+const generateJWT = (id) => {
+    return jwt.sign({ id }, secret, { expiresIn: maxAge })
+        //jwt.sign(payload, secret, [options, callback]), and it returns the JWT as string
+}
+
+app.listen(port, () => {
+    console.log("Server is listening to port " + port + "...")
+});
+//-----------------------------------------------------------------------------------------------------------------------
+// All paths for posts
+
+
+// Get all posts
+app.get('/posts', async(req, res) => {
+    try {
+        console.log("Get posts request has arrived...");
+        const posts = await pool.query(
+            "SELECT * FROM posts"
+        );
+        res.json(posts.rows);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Failed to fetch posts... );" });
+    }
+});
+
+// Maybe something that gets a specific post however I think if we have already queried 
+// all posts we can get it from there with event.target and our possibly keeping them somewhere like posts = []
+
+// I'd do the event.target thing but since this is a school project I can just add this and not use it if I want 
+// to fulfill req
+
+// When using this we only need to get event.target.id and pass it to the route
+app.get('/posts/:id', async(req, res) => {
+    try {
+        console.log("Get a post with route parameter request has arrived...");
+        const { id } = req.params.id; // assignis id from route parameters which contains :id
+        const posts = await pool.query( // pool.query runs a single query on the database.
+            //$1 is mapped to the first element of { id } (which is just the value of id). 
+            "SELECT * FROM posts WHERE id = $1", [id]
+        );
+        res.json(posts.rows[0]); // accessing the single element we get back
+        // The res.json() function sends a JSON response. 
+        // This method sends a response (with the correct content-type) that is the parameter 
+        // converted to a JSON string using the JSON.stringify() method.
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Failed to fetch post )=" });
+    }
+});
+
+// A create path to make new posts aka post.
+//  Also need the user name as it's unique so we can use that to query for user id to attach to post
+// No need to add date as there is a default now() function set for it
+app.post('/posts/newpost', async(req, res) => {
+    try {
+        const post = req.body; // Get the post content aka the username and post text
+        console.log("Post request has arrived...");
+        const userRes = await pool.query("SELECT u.id FROM users u WHERE u.accountName = $1", [post.username]) // Find the id that matches username
+        if (userRes.rows.length === 0) { // Just in case if the username is not in users table an error will be returned
+            return res.status(404).json({ error: "User not found" });
+        }
+        const userId = userRes.rows[0].id
+        const newPost = await pool.query( // This inserts a new post into the db
+            "INSERT INTO posts(userID, postText) VALUES ($1, $2) RETURNING *", [userId, post.body]
+        );
+        res.status(201).json(newPost.rows[0]); // Sends back reply that the post was created rather than 200='OK'
+        // .json formats the response body; newPost has only one row and it's what was returned by pool.query()
+        // I dunno if i actually need this becuase it's probably best to query the posts everytime that home page is accssed
+        // because other changes may have been made.
+    } catch (err) { // Catches errors
+        console.error(err.message);
+        res.status(500).json({ error: "Failed to create post );" });
+    }
+});
+
+// A delete path that deletes all posts in db
+app.delete('/posts', async(req, res) => {
+    try {
+        console.log("Delete all posts request has arrived...");
+        const deletepost = await pool.query("DELETE FROM posts;");
+        res.json(deletepost);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Failed to delete all posts )=>" });
+    }
+});
+
+// A put/create path to update the post
+app.put('/posts/:id', async(req, res) => {
+    try {
+        const { id } = req.params;
+        const post = req.body;
+        const userRes = await pool.query("SELECT u.id FROM users u WHERE u.accountName = $1", [post.username]) // Find the id that matches username
+        if (userRes.rows.length === 0) { // Just in case if the username is not in users table an error will be returned
+            return res.status(404).json({ error: "User not found" });
+        }
+        console.log("update request has arrived");
+        userId = userRes.rows[0].id;
+        const updatepost = await pool.query(
+            "UPDATE posts SET (userID, postText) = ($2, $3) WHERE id = $1", [id, userId, post.body]
+        ); // Not changing date as technically post was still created on the same date
+        res.json(updatepost);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Failed to update post )=" });
+    }
+});
+
+// A delete path that deletes specific post
+app.delete('/posts/:id', async(req, res) => {
+    try {
+        const { id } = req.params;
+        //const post = req.body; // we do not need a body for a delete request
+        console.log("Delete a post request has arrived...");
+        const deletepost = await pool.query(
+            "DELETE FROM posts WHERE id = $1", [id]
+        );
+        res.json(deletepost);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).json({ error: "Failed to delete post )=>" });
+    }
+});
+
+//--------------------------------------------------------------------------------------------------------------------------
+// All paths for users
+
+// A post req to sign up
+
+// A get req to authenticate user when for example they want to delete posts or update them; we can also check if the user 
+// has made the post and therefore have the right to delete the post.
+
+// A post req to login; attach cookies
+
+// A get req to log user out; remove the cookies
