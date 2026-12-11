@@ -3,7 +3,7 @@
 * **Homework 1:** static webpage, HTML and CSS
 * **Homework 2:** dynamic additions, JavaScript and JSON integration, endpoint hosting and local, page style improved
 * **Homework 3:** Vue integration, Vuex store functionality implementation, password controls.
-* **Homework 4:** PostgreSQL database integration to create a simple "secure" app.
+* **Homework 4:** PostgreSQL database integration, Node.js, JWT.
 
 ### Team members:
 - Eleonoora Kõrge
