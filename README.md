@@ -11,5 +11,6 @@
 
 ### Compile and start
 ```
+npm install
 npm run serve
 ```
