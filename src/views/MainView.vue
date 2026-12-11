@@ -43,10 +43,10 @@ export default {
   },
   methods: { // these commits need to be in actions and instead of these need to be the actions like act; there is an example for it in praks materials
     likePost(index) {
-      this.$store.commit('likePost', index);
+      this.$store.dispatch('likePost', index);
     },
     resetLikes() {
-      this.$store.commit('resetLikes');
+      this.$store.dispatch('resetLikes');
     }
   },
   mounted() {
