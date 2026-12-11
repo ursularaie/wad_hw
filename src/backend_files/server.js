@@ -151,7 +151,7 @@ app.delete('/posts/:id', async(req, res) => {
 app.post('/auth/signup', async(req, res) => {
     try {
         console.log("a signup request has arrived");
-        //console.log(req.body);
+        console.log(req.body);
         const { email, password, username } = req.body;
 
         const salt = await bcrypt.genSalt(); //  generates the salt, i.e., a random string
