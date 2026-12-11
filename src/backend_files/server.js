@@ -148,30 +148,46 @@ app.delete('/posts/:id', async(req, res) => {
 // All paths for users
 
 // A post req to sign up
-app.post('/auth/signup', async(req, res) => {
+app.post('/auth/signup', async (req, res) => {
     try {
         console.log("a signup request has arrived");
-        //console.log(req.body);
-        const { email, password, username } = req.body;
+        const email = (req.body.email || '').trim().toLowerCase();
+        const password = req.body.password || '';
+        const username = (req.body.username || email.split('@')[0] || '').trim();
 
-        const salt = await bcrypt.genSalt(); //  generates the salt, i.e., a random string
-        const bcryptPassword = await bcrypt.hash(password, salt) // hash the password and the salt 
-        const authUser = await pool.query( // insert the user and the hashed password into the database
-            "INSERT INTO users(email, password, accountName) values ($1, $2, $3) RETURNING*", [email, bcryptPassword, username]
+        if (!email || !password || !username) {
+            return res.status(400).json({ error: "Email, username, and password are required" });
+        }
+
+        const existingUser = await pool.query(
+            "SELECT id FROM users WHERE email = $1 OR accountName = $2",
+            [email, username]
         );
-        console.log(authUser.rows[0].id);
-        const token = await generateJWT(authUser.rows[0].id); // generates a JWT by taking the user id as an input (payload)
-        //console.log(token);
-        //res.cookie("isAuthorized", true, { maxAge: 1000 * 60, httpOnly: true });
-        //res.cookie('jwt', token, { maxAge: 6000000, httpOnly: true });
-        res
+
+        if (existingUser.rows.length > 0) {
+            return res.status(409).json({ error: "User already exists" });
+        }
+
+        const salt = await bcrypt.genSalt();
+        const bcryptPassword = await bcrypt.hash(password, salt);
+
+        const authUser = await pool.query(
+            "INSERT INTO users(email, password, accountName) VALUES ($1, $2, $3) RETURNING id, email, accountName",
+            [email, bcryptPassword, username]
+        );
+
+        const token = generateJWT(authUser.rows[0].id);
+
+        return res
             .status(201)
-            .cookie('jwt', token, { maxAge: 6000000, httpOnly: true })
-            .json({ user_id: authUser.rows[0].id })
-            .send;
+            .cookie('jwt', token, { maxAge: maxAge * 1000, httpOnly: true, sameSite: 'lax' })
+            .json({
+                user_id: authUser.rows[0].id,
+                username: authUser.rows[0].accountname ?? authUser.rows[0].accountName
+            });
     } catch (err) {
         console.error(err.message);
-        res.status(400).send(err.message);
+        return res.status(500).json({ error: "Signup failed" });
     }
 });
 
