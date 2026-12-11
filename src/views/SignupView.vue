@@ -57,18 +57,26 @@ export default {
         errors.push("Password should start with an uppercase letter");
       }
       if (!pwd.includes('_')) {
-        errors.push("Password hould include the character '_'");
+        errors.push("Password should include the character '_'");
       }
 
       this.passwordErrors = errors;
       return errors.length === 0;
     },
-    handleSignup() {
-      if (this.validatePassword()) {
-        alert("Signup successful!");
+    
+    async handleSignup() {
+      if (!this.validatePassword()) return;
+
+      try {
+        await this.$store.dispatch('signup', {
+          email: this.email.trim(),
+          password: this.password
+        });
         this.$router.push('/');
+      } catch (err) {
+        this.passwordErrors = [err.message || 'Signup failed'];
       }
     }
-  }
+  }  
 }
 </script>

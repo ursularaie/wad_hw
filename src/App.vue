@@ -1,5 +1,5 @@
 <template>
-  <div id="app" :class = "pageClass">
+  <div id="app" :class="$route.meta.pageClass">
     <Header />
     <router-view />
     <Footer />

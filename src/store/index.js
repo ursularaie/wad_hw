@@ -17,7 +17,9 @@ export default createStore({
       }));
     },
     likePost(state, index) {
-      state.posts[index].likes++;
+      if (state.posts[index]) {
+        state.posts[index].likes++;
+      }
     },
     resetLikes(state) {
       state.posts.forEach(post => {
@@ -35,6 +37,12 @@ export default createStore({
       } catch (error) {
         console.error('Failed to load posts:', error);
       }
+    },
+    likePost({ commit }, index) {
+      commit('likePost', index);
+    },
+    resetLikes({ commit }) {
+      commit('resetLikes');
     }
   }
 })
