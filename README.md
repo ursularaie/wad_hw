@@ -9,8 +9,17 @@
 - Ursula Raie
 - Tuuli-Mia Haas
 
+### Dependencies list (possibly incomplete, if shows error check what that says):
+- pg
+- cors
+- bcrypt
+- cookie-parser
+- jsonwebtoken
+
 ### Compile and start
+(Need two terminal tabs: one for backend server and frontend and a database file named "WadHw")
 ```
-npm install
+npm install // to install all necessary dependencies
+nodemon server
 npm run serve
 ```
