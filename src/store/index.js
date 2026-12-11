@@ -28,7 +28,7 @@ export default createStore({
  actions: {
     async fetchPosts({ commit }) {
       try {
-        const response = await fetch('/res/json/postsContent.json');
+        const response = await fetch('http://localhost:3000/posts');
         const data = await response.json();
         // Access the "Posts" array from your JSON structure
         commit('setPosts', data.Posts);

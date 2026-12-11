@@ -8,12 +8,8 @@
           <div class="post" v-for="(post, index) in posts" :key="index">
             <div class="post_header">
               <span class="username">{{ post.accountName }}</span>
-              <img :src="post.profileImage" alt="Profile" class="post_profile_pic" />
             </div>
 
-            <div class="post_pic_div" v-if="post.postPic">
-              <img :src="post.postPic" :alt="post.picAlt || 'Post image'" class="post_pic" />
-            </div>
             <p v-html="post.postText"></p>
             <div class="like_button_div">
               <button class="like_button" @click="likePost(index)">
