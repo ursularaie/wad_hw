@@ -6,6 +6,9 @@
 
       <form @submit.prevent="handleSignup" class="login-form">
         <div class="field-group">
+          <input type="text" v-model="username" placeholder="Username" maxlength="20" required>
+        </div>
+        <div class="field-group">
           <input type="email" v-model="email" placeholder="Email" required>
         </div>
         <div class="field-group">
@@ -33,6 +36,7 @@ export default {
   name: 'SignupView',
   data() {
     return {
+      username: '',
       email: '',
       password: '',
       username: '',

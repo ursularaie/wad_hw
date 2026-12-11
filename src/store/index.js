@@ -2,7 +2,8 @@ import { createStore } from 'vuex'
 
 export default createStore({
   state: {
-    posts: []
+    posts: [],
+    user: null
   },
   getters: {
     allPosts(state) {
@@ -25,6 +26,9 @@ export default createStore({
       state.posts.forEach(post => {
         post.likes = 0;
       });
+    },
+    setUser(state, user) {
+      state.user = user;
     }
   },
  actions: {
@@ -43,6 +47,23 @@ export default createStore({
     },
     resetLikes({ commit }) {
       commit('resetLikes');
+    },
+
+    async signup({ commit }, payload) {
+      const response = await fetch('http://localhost:3000/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Signup failed');
+      }
+
+      commit('setUser', data);
     }
   }
 })

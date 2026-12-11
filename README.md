@@ -19,6 +19,7 @@
 
 ### Compile and start
 (Need two terminal tabs: one for backend server and frontend and a database file named "WadHw")
+NB! When starting server navigate to the folder that has server.js in this case src/backend_files/
 ```
 npm install // to install all necessary dependencies
 nodemon server

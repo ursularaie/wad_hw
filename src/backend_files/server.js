@@ -148,7 +148,7 @@ app.delete('/posts/:id', async(req, res) => {
 // All paths for users
 
 // A post req to sign up
-app.post('/auth/signup', async(req, res) => {
+app.post('/auth/signup', async (req, res) => {
     try {
         console.log("a signup request has arrived");
         console.log(req.body);
@@ -159,25 +159,91 @@ app.post('/auth/signup', async(req, res) => {
         const authUser = await pool.query( // insert the user and the hashed password into the database
             "INSERT INTO users(email, password, accountName) values ($1, $2, $3) RETURNING*", [email, bcryptPassword, username]
         );
-        console.log(authUser.rows[0].id);
-        const token = await generateJWT(authUser.rows[0].id); // generates a JWT by taking the user id as an input (payload)
-        //console.log(token);
-        //res.cookie("isAuthorized", true, { maxAge: 1000 * 60, httpOnly: true });
-        //res.cookie('jwt', token, { maxAge: 6000000, httpOnly: true });
-        res
+
+        const token = generateJWT(authUser.rows[0].id);
+
+        return res
             .status(201)
-            .cookie('jwt', token, { maxAge: 6000000, httpOnly: true })
-            .json({ user_id: authUser.rows[0].id })
-            .send;
+            .cookie('jwt', token, { maxAge: maxAge * 1000, httpOnly: true, sameSite: 'lax' })
+            .json({
+                user_id: authUser.rows[0].id,
+                username: authUser.rows[0].accountname ?? authUser.rows[0].accountName
+            });
+    } catch (err) {
+        console.error(err.message);
+        return res.status(500).json({ error: "Signup failed" });
+    }
+});
+
+// A get req to authenticate user when for example they want to delete posts or update them; we can also check if the user 
+// has made the post and therefore have the right to delete the post. (PURELY AUTHENTICATION GET)
+app.get('/auth/authenticate', async (req, res) => {
+    console.log('authentication request has been arrived');
+    const token = req.cookies.jwt; 
+    let authenticated = false;
+
+    try {
+        if (token) { // Checking if the token EXISTS
+            // jwt.verify(token, secretOrPublicKey, [options, callback])
+            await jwt.verify(token, secret, (err) => { // Token exists, now we try to verify
+                if (err) { //Not then invalid
+                    console.log(err.message);
+                    console.log('Token is not verified');
+                    res.send({ "authenticated": authenticated }); // authenticated = false
+                } else { // Token exists and is verified
+                    console.log('author is authenticated');
+                    authenticated = true;
+                    res.send({ "authenticated": authenticated }); // authenticated = true
+                }
+            });
+        } else { // When token does not exist
+            console.log('Author is not authenticated');
+            res.send({ "authenticated": authenticated }); // authenticated = false
+        }
     } catch (err) {
         console.error(err.message);
         res.status(400).send(err.message);
     }
 });
 
-// A get req to authenticate user when for example they want to delete posts or update them; we can also check if the user 
-// has made the post and therefore have the right to delete the post.
 
 // A post req to login; attach cookies
+app.post('/auth/login', async (req, res) => {
+    try {
+        console.log("a login request has arrived");
+        const { email, password } = req.body;
+
+        // Check if user EXISTS in the database
+        const user = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+        if (user.rows.length === 0) {
+            return res.status(401).json({ error: "User is not registered" });
+        }
+
+        // Compare submitted password with hashed password in database
+        const validPassword = await bcrypt.compare(password, user.rows[0].password);
+        if (!validPassword) {
+            return res.status(401).json({ error: "Incorrect password" });
+        }
+
+        //Generate JWT and attach it to an httpOnly cookie
+        const token = await generateJWT(user.rows[0].id);
+        res
+            .status(201)
+            .cookie('jwt', token, { maxAge: 6000000, httpOnly: true })
+            .json({ user_id: user.rows[0].id });
+
+    } catch (err) {
+        res.status(401).json({ error: err.message });
+    }
+});
+
 
 // A get req to log user out; remove the cookies
+app.get('/auth/logout', (req, res) => {
+    console.log('delete jwt request arrived');
+    res
+        .status(202)
+        .clearCookie('jwt')
+        .json({ "Msg": "cookie cleared" });
+});
+//routes for authentication, logging in and logging out here again
