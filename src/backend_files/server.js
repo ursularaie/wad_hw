@@ -148,6 +148,32 @@ app.delete('/posts/:id', async(req, res) => {
 // All paths for users
 
 // A post req to sign up
+app.post('/auth/signup', async(req, res) => {
+    try {
+        console.log("a signup request has arrived");
+        //console.log(req.body);
+        const { email, password, username } = req.body;
+
+        const salt = await bcrypt.genSalt(); //  generates the salt, i.e., a random string
+        const bcryptPassword = await bcrypt.hash(password, salt) // hash the password and the salt 
+        const authUser = await pool.query( // insert the user and the hashed password into the database
+            "INSERT INTO users(email, password, accountName) values ($1, $2, $3) RETURNING*", [email, bcryptPassword, username]
+        );
+        console.log(authUser.rows[0].id);
+        const token = await generateJWT(authUser.rows[0].id); // generates a JWT by taking the user id as an input (payload)
+        //console.log(token);
+        //res.cookie("isAuthorized", true, { maxAge: 1000 * 60, httpOnly: true });
+        //res.cookie('jwt', token, { maxAge: 6000000, httpOnly: true });
+        res
+            .status(201)
+            .cookie('jwt', token, { maxAge: 6000000, httpOnly: true })
+            .json({ user_id: authUser.rows[0].id })
+            .send;
+    } catch (err) {
+        console.error(err.message);
+        res.status(400).send(err.message);
+    }
+});
 
 // A get req to authenticate user when for example they want to delete posts or update them; we can also check if the user 
 // has made the post and therefore have the right to delete the post.
