@@ -246,3 +246,4 @@ app.get('/auth/logout', (req, res) => {
         .clearCookie('jwt')
         .json({ "Msg": "cookie cleared" });
 });
+//routes for authentication, logging in and logging out here
