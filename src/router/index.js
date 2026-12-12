@@ -5,7 +5,6 @@ import SignupView from '../views/SignupView.vue'
 import ContactsView from '../views/ContactsView.vue'
 import AddPostView from '../views/AddPostView.vue'
 import PostDetailView from '../views/PostDetailView.vue'
-import store from '../store'
 
 const routes = [
   {
@@ -51,9 +50,31 @@ const router = createRouter({
   routes
 })
 
+// Queries the Express backend (/auth/authenticate) to verify the httpOnly JWT cookie.
+// Client-side JS cannot read httpOnly cookies directly, and `credentials: 'include'` is
+// required so the browser sends cross-origin cookies (localhost:8080 -> localhost:3000).
+// Returns `true` only when the HTTP status is 2xx and JSON reports `authenticated: true`;
+// returns `false` on non-OK responses, invalid/missing cookies, or network errors so
+// `router.beforeEach` fails closed and redirects unauthenticated users to /login.
+async function checkAuth() {
+  try {
+    const response = await fetch('http://localhost:3000/auth/authenticate', {
+      credentials: 'include'
+    })
+    if (!response.ok) return false
+    const data = await response.json()
+    return Boolean(data.authenticated)
+  } catch {
+    return false
+  }
+} //Checks `/auth/authenticate` 
+// with `credentials: 'include'` to VERIFY the httpOnly JWT cookie, returning `true` 
+// ONLY when authenticated and `false` otherwise so `router.beforeEach` fails closed.
+
 // runs before every route change, can pass, redirect or block user
-router.beforeEach((to, from, next) => {
-  const isAuthenticated = Boolean(store.state.token || localStorage.getItem('token'))
+router.beforeEach(async(to, from, next) => {
+  const isAuthenticated = await checkAuth()
+  //Verifies auth status via checkAuth() before navigation, redirecting guests to /login and signed-in users away from auth pages
 
   if (to.meta.requiresAuth && !isAuthenticated) {
     next('/login')
