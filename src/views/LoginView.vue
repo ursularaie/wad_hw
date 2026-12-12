@@ -13,13 +13,15 @@
         </div>
 
         <p v-if="errorMessage" style="color: #d9534f; font-size: 13px;">
-  {{ errorMessage }}
-</p>
+          {{ errorMessage }}
+        </p>
 
-        <button type="submit" class="submit-button">Login</button>
-        <button type="button" class="submit-button" @click="$router.push('/signup')">
-          Signup
-        </button>
+        <div class="button-row">
+          <button type="submit" class="submit-button">Login</button>
+          <button type="button" class="submit-button" @click="$router.push('/signup')">
+            Signup
+          </button>
+        </div>
       </form>
     </section>
   </main>
