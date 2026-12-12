@@ -55,11 +55,14 @@ app.get('/posts', async(req, res) => {
 app.get('/posts/:id', async(req, res) => {
     try {
         console.log("Get a post with route parameter request has arrived...");
-        const { id } = req.params.id; // assignis id from route parameters which contains :id
+        const { id } = req.params;
         const posts = await pool.query( // pool.query runs a single query on the database.
             //$1 is mapped to the first element of { id } (which is just the value of id). 
             "SELECT * FROM posts WHERE id = $1", [id]
         );
+        if (posts.rows.length === 0) {
+            return res.status(404).json({ error: "Post not found" });
+        }
         res.json(posts.rows[0]); // accessing the single element we get back
         // The res.json() function sends a JSON response. 
         // This method sends a response (with the correct content-type) that is the parameter 

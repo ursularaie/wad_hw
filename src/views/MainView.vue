@@ -10,7 +10,14 @@
         </div>
 
         <div id="posts">
-          <div class="post" v-for="(post, index) in posts" :key="index">
+          <div
+            class="post"
+            v-for="(post, index) in posts"
+            :key="post.id || index"
+            @click="openPost(post.id)"
+            style="cursor: pointer;"
+            >
+
             <div class="post_header">
               <span class="username">{{ post.accountName }}</span>
             </div>
@@ -72,7 +79,12 @@ export default {
 
       // Uses UTC so 2026-12-10T22:00:00.000Z stays 2026-12-10
       return date.toLocaleDateString('en-CA', { timeZone: 'UTC' });
-    }
+    },
+    openPost(id) {
+      if (id) {
+        this.$router.push(`/posts/${id}`);
+  }
+},
   },
 
   mounted() {

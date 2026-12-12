@@ -39,7 +39,7 @@ export default {
       this.errorMessage = '';
       try {
         const post = await this.$store.dispatch('fetchPostById', this.$route.params.id);
-        this.body = post.body || '';
+        this.body = post.posttext ?? post.body ?? '';
       } catch (err) {
         this.errorMessage = err.message || 'Could not load post';
       }

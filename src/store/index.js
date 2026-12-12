@@ -87,7 +87,16 @@ export default createStore({
         commit('setUser', null);
         return false;
       }
+    },
+    async fetchPostById(_, id) {
+      const response = await fetch(`http://localhost:3000/posts/${id}`, {
+      credentials: 'include'
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to fetch post');
+      }
+      return data;
     }
-
   }
 })
