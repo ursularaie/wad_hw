@@ -64,10 +64,10 @@ export default createStore({
         throw new Error(data.error || 'Login failed');
       }
 
-      commit('setUser', data);
+      commit('setUser', data.user || data);
     },
 
-    async checkAuth({ commit }) {
+    async checkAuth({ state, commit }) {
       try {
         const response = await fetch('http://localhost:3000/auth/authenticate', {
           credentials: 'include'
@@ -78,7 +78,8 @@ export default createStore({
         }
         const data = await response.json();
         if (data.authenticated) {
-          commit('setUser', data.user || { authenticated: true });
+          const existing = state.user && typeof state.user === 'object' ? state.user : {};
+          commit('setUser', data.user || { ...existing, authenticated: true });
           return true;
         }
         commit('setUser', null);
