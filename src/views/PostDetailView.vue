@@ -1,18 +1,18 @@
 <template>
-  <main class="container post-page">
+  <main class="container addpost-page">
     <section class="post-card">
       <h3>A Post</h3>
 
       <form @submit.prevent="handleUpdate" class="login-form">
         <div class="field-group">
-          <input id="post-body" type="text" v-model="body" placeholder="Change your post..." required>
+          <textarea v-model="body" placeholder="Change your post..." rows="4" required></textarea>
         </div>
 
         <p v-if="errorMessage" style="color: #d9534f; font-size: 13px;">
           {{ errorMessage }}
         </p>
 
-        <div class="button-group">
+        <div class="button-row">
           <button type="submit" class="submit-button">Update</button>
           <button type="button" @click="handleDelete" class="submit-button">Delete</button>
         </div>
