@@ -82,8 +82,20 @@ export default {
     goToAddPost() {
       this.$router.push('/addpost');
     },
-    handleDeleteAll() {
-      console.log('Delete all clicked');
+    async handleDeleteAll() {
+      console.log('delete all clicked');
+      try {
+        const response = await fetch('http://localhost:3000/posts', {
+          method: 'DELETE',
+          credentials: 'include'
+        });
+        if (!response.ok) {
+          throw new Error(`Failed to delete posts (${response.status})`);
+        }
+        this.$store.commit('setPosts', []);
+      } catch (err) {
+        console.error('Error deleting all posts:', err.message);
+      }
     }
   },
 
@@ -91,6 +103,6 @@ export default {
     // call fetchPosts() when this element (AllPosts) mounts 
     this.fetchPosts();
     console.log("mounted");
-  },
+  }
 }
 </script>
