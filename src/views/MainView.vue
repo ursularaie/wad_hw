@@ -10,10 +10,13 @@
         </div>
 
         <div id="posts">
-          <div class="post" v-for="(post, index) in posts" :key="index">
-            <div class="post_header">
-              <span class="username">{{ post.accountName }}</span>
-            </div>
+          <div
+            class="post"
+            v-for="(post, index) in posts"
+            :key="post.id || index"
+            @click="openPost(post.id)"
+            style="cursor: pointer;"
+          >
 
             <p v-html="post.posttext"></p>
             <div class="like_button_div">
@@ -96,7 +99,12 @@ export default {
       } catch (err) {
         console.error('Error deleting all posts:', err.message);
       }
-    }
+    },
+    openPost(id) {
+      if (id) {
+        this.$router.push(`/posts/${id}`);
+      }
+    },
   },
 
   mounted() {
