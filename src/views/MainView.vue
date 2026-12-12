@@ -20,7 +20,7 @@
 
             <p v-html="post.posttext"></p>
             <div class="like_button_div">
-              <button class="like_button" @click="likePost(index)">
+              <button class="like_button" @click.stop="likePost(index)">
                 <img src="../assets/images/thumbs-up.png" alt="Like" class="like_icon" />
               </button>
             </div>
