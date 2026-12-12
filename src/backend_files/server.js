@@ -197,7 +197,7 @@ app.get('/auth/authenticate', async (req, res) => {
     try {
         if (token) { // Checking if the token EXISTS
             // jwt.verify(token, secretOrPublicKey, [options, callback])
-            await jwt.verify(token, secret, (err) => { // Token exists, now we try to verify
+            await jwt.verify(token, secret, async (err, decoded) => { // Token exists, now we try to verify
                 if (err) { //Not then invalid
                     console.log(err.message);
                     console.log('Token is not verified');
@@ -237,12 +237,17 @@ app.post('/auth/login', async (req, res) => {
             return res.status(401).json({ error: "Incorrect password" });
         }
 
+        const dbUser = user.rows[0];
         //Generate JWT and attach it to an httpOnly cookie
         const token = await generateJWT(user.rows[0].id);
         res
             .status(201)
             .cookie('jwt', token, { maxAge: 6000000, httpOnly: true })
-            .json({ user_id: user.rows[0].id });
+            .json({ 
+                id: dbUser.id,
+                username: dbUser.accountname ?? dbUser.accountName,
+                email: dbUser.email
+            });
 
     } catch (err) {
         res.status(401).json({ error: err.message });
