@@ -34,6 +34,12 @@
             </div>
           </div>
         </div>
+
+        <div class="post-actions" style="display: flex; justify-content: center; gap: 16px; margin: 16px 0;">
+          <button class="submit-button" @click="goToAddPost">Add post</button>
+          <button class="submit-button" @click="handleDeleteAll">Delete all</button>
+        </div>
+
       </div>
 
       <div id="rightside_column"></div>
@@ -80,17 +86,30 @@ export default {
       // Uses UTC so 2026-12-10T22:00:00.000Z stays 2026-12-10
       return date.toLocaleDateString('en-CA', { timeZone: 'UTC' });
     },
-    openPost(id) {
-      if (id) {
-        this.$router.push(`/posts/${id}`);
-  }
-},
+    goToAddPost() {
+      this.$router.push('/addpost');
+    },
+    async handleDeleteAll() {
+      console.log('delete all clicked');
+      try {
+        const response = await fetch('http://localhost:3000/posts', {
+          method: 'DELETE',
+          credentials: 'include'
+        });
+        if (!response.ok) {
+          throw new Error(`Failed to delete posts (${response.status})`);
+        }
+        this.$store.commit('setPosts', []);
+      } catch (err) {
+        console.error('Error deleting all posts:', err.message);
+      }
+    }
   },
 
   mounted() {
     // call fetchPosts() when this element (AllPosts) mounts 
     this.fetchPosts();
     console.log("mounted");
-  },
+  }
 }
 </script>
