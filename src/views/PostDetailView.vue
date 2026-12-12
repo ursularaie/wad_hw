@@ -5,8 +5,7 @@
 
       <form @submit.prevent="handleUpdate" class="login-form">
         <div class="field-group">
-          <label for="post-body">Body</label>
-          <input id="post-body" type="text" v-model="body" placeholder="body" required>
+          <input id="post-body" type="text" v-model="body" placeholder="Change your post..." required>
         </div>
 
         <p v-if="errorMessage" style="color: #d9534f; font-size: 13px;">
@@ -39,7 +38,7 @@ export default {
       this.errorMessage = '';
       try {
         const post = await this.$store.dispatch('fetchPostById', this.$route.params.id);
-        this.body = post.body || '';
+        this.body = post.posttext ?? post.body ?? '';
       } catch (err) {
         this.errorMessage = err.message || 'Could not load post';
       }

@@ -125,7 +125,18 @@ export default createStore({
         commit('setUser', null);
         return false;
       }
-    }
+    },
+    async fetchPostById(_, id) {
+      const response = await fetch(`http://localhost:3000/posts/${id}`, {
+      credentials: 'include'
+      });
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
 
+      if (!response.ok) {
+        throw new Error(data.error || `Request failed (${response.status})`);
+      }
+      return data;
+    }
   }
 })
