@@ -64,6 +64,24 @@ export default createStore({
       }
 
       commit('setUser', data);
+    },
+    
+    async login({ commit }, payload) {
+      const response = await fetch('http://localhost:3000/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Login failed');
+      }
+
+      commit('setUser', data);
     }
+
   }
 })
