@@ -4,9 +4,9 @@
       <div id="leftside_column"></div>
 
       <div class="center-column">
-       
+
         <div class="logout-container" style="text-align: center; margin: 16px 0;">
-            <button class="submit-button" @click="handleLogout">Logout</button>
+          <button class="submit-button" @click="handleLogout">Logout</button>
         </div>
 
         <div id="posts">
@@ -15,7 +15,7 @@
               <span class="username">{{ post.accountName }}</span>
             </div>
 
-            <p v-html="post.postText"></p>
+            <p v-html="post.posttext"></p>
             <div class="like_button_div">
               <button class="like_button" @click="likePost(index)">
                 <img src="../assets/images/thumbs-up.png" alt="Like" class="like_icon" />
@@ -23,7 +23,7 @@
             </div>
             <div class="post_footer">
               <span>Likes: {{ post.likes || 0 }}</span>
-              <p>{{ post.postDate }}</p>
+              <p>{{ formatDate(post.postdate) }}</p>
             </div>
           </div>
         </div>
@@ -62,12 +62,30 @@ export default {
       } finally {
         this.$router.push('/login');
       }
+    },
+    fetchPosts() {
+      fetch(`http://localhost:3000/posts/`)
+        .then((response) => response.json())
+        .then((data) => {
+          const postList = Array.isArray(data) ? data : data.Posts;
+          this.$store.commit('setPosts', postList || []);
+        })
+        .catch((err) => console.log(err.message));
+    },
+    formatDate(dateString) {
+      if (!dateString) return '';
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return dateString;
+
+      // Uses UTC so 2026-12-10T22:00:00.000Z stays 2026-12-10
+      return date.toLocaleDateString('en-CA', { timeZone: 'UTC' });
     }
   },
+
   mounted() {
-    if (this.posts.length === 0) {
-      this.$store.dispatch('fetchPosts');
-    }
-  }
+    // call fetchPosts() when this element (AllPosts) mounts 
+    this.fetchPosts();
+    console.log("mounted");
+  },
 }
 </script>

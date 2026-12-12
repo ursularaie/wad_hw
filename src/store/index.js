@@ -33,17 +33,7 @@ export default createStore({
       state.user = user;
     }
   },
- actions: {
-    async fetchPosts({ commit }) {
-      try {
-        const response = await fetch('http://localhost:3000/posts');
-        const data = await response.json();
-        // Access the "Posts" array from your JSON structure
-        commit('setPosts', data.Posts);
-      } catch (error) {
-        console.error('Failed to load posts:', error);
-      }
-    },
+  actions: {
     likePost({ commit }, index) {
       commit('likePost', index);
     },
@@ -67,7 +57,7 @@ export default createStore({
 
       commit('setUser', data);
     },
-    
+
     async login({ commit }, payload) {
       const response = await fetch('http://localhost:3000/auth/login', {
         method: 'POST',
@@ -88,24 +78,24 @@ export default createStore({
     async checkAuth({ commit }) {
       try {
         const response = await fetch('http://localhost:3000/auth/authenticate', {
-        credentials: 'include'
-      });
-      if (!response.ok) {
+          credentials: 'include'
+        });
+        if (!response.ok) {
+          commit('setUser', null);
+          return false;
+        }
+        const data = await response.json();
+        if (data.authenticated) {
+          commit('setUser', data.user || { authenticated: true });
+          return true;
+        }
+        commit('setUser', null);
+        return false;
+      } catch {
         commit('setUser', null);
         return false;
       }
-      const data = await response.json();
-      if (data.authenticated) {
-        commit('setUser', data.user || { authenticated: true });
-        return true;
-      }
-      commit('setUser', null);
-      return false;
-    }   catch {
-    commit('setUser', null);
-    return false;
-  }
-}
+    }
 
   }
 })
