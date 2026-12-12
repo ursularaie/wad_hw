@@ -1,12 +1,12 @@
 <template>
-  <main class="container post-page">
+  <main class="container addpost-page">
     <section class="post-card">
       <h2>Welcome to PostIt</h2>
       <h3>Add your post</h3>
 
       <form @submit.prevent="handleAddPost" class="login-form">
         <div class="field-group">
-          <input type="text" v-model="body" placeholder="Post body" required>
+          <textarea v-model="body" placeholder="Post body" rows="4" required></textarea>
         </div>
 
         <p v-if="errorMessage" style="color: #d9534f; font-size: 13px;">
