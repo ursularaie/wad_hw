@@ -1,6 +1,6 @@
 <template>
   <main class="container login-page">
-    <section class="login-card">
+    <section class="contact-card">
       <h2>Contact Us</h2>
       <p>If you have questions about PostIt or need help with your account, reach out using the details below:</p>
 
