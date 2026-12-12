@@ -5,6 +5,7 @@ import SignupView from '../views/SignupView.vue'
 import ContactsView from '../views/ContactsView.vue'
 import AddPostView from '../views/AddPostView.vue'
 import PostDetailView from '../views/PostDetailView.vue'
+import store from '../store'
 
 const routes = [
   {
@@ -73,8 +74,16 @@ async function checkAuth() {
 
 // runs before every route change, can pass, redirect or block user
 router.beforeEach(async(to, from, next) => {
-  const isAuthenticated = await checkAuth()
+  const isAuthenticated = await checkAuth();
   //Verifies auth status via checkAuth() before navigation, redirecting guests to /login and signed-in users away from auth pages
+
+  if (isAuthenticated) {
+    if (!store.state.user) {
+      store.commit('setUser', { authenticated: true })
+    }
+  } else {
+    store.commit('setUser', null)
+  }
 
   if (to.meta.requiresAuth && !isAuthenticated) {
     next('/login')

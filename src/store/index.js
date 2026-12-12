@@ -8,7 +8,9 @@ export default createStore({
   getters: {
     allPosts(state) {
       return state.posts;
-    }
+    },
+    isLoggedIn: (state) => Boolean(state.user),
+    currentUser: (state) => state.user
   },
   mutations: {
     setPosts(state, posts) {
@@ -81,7 +83,29 @@ export default createStore({
       }
 
       commit('setUser', data);
-    }
+    },
+
+    async checkAuth({ commit }) {
+      try {
+        const response = await fetch('http://localhost:3000/auth/authenticate', {
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        commit('setUser', null);
+        return false;
+      }
+      const data = await response.json();
+      if (data.authenticated) {
+        commit('setUser', data.user || { authenticated: true });
+        return true;
+      }
+      commit('setUser', null);
+      return false;
+    }   catch {
+    commit('setUser', null);
+    return false;
+  }
+}
 
   }
 })

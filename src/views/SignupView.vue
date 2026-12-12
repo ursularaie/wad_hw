@@ -102,6 +102,7 @@ export default {
         .then((data) => {
           console.log(data);
           this.passwordErrors = [];
+          this.$store.commit('setUser', data);
           this.$router.push("/");
         })
         .catch((e) => {

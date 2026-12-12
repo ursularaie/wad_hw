@@ -5,6 +5,8 @@
         <template v-if="isAuthenticated">
           <li><router-link to="/" class="nav-link">Home</router-link></li>
           <li id="button_separator">|</li>
+          <li><router-link to="/addpost" class="nav-link">Add Post</router-link></li>
+          <li id="button_separator">|</li>
           <li><router-link to="/contacts" class="nav-link">Contacts</router-link></li>
         </template>
 
@@ -38,22 +40,27 @@ export default {
     }
   },
   computed: {
+    currentUser() {
+      return this.$store?.state?.user;
+    },
     isAuthenticated() {
-      return Boolean(this.$store?.state?.token || localStorage.getItem('token'));
+      return Boolean(this.$store?.state?.user);
     }
   },
   methods: {
     toggleDropdown() {
       this.isDropdownHidden = !this.isDropdownHidden;
     },
-    handleLogout() {
-      this.isDropdownHidden = true;
-      localStorage.removeItem('token');
-      if (this.$store?.commit) {
-        this.$store.commit('logout');
-      }
+    async handleLogout() {
+      try {
+      await fetch('http://localhost:3000/auth/logout', {
+        credentials: 'include'
+      });
+      } finally {
+      this.$store?.commit('setUser', null);
       this.$router.push('/login');
+      }
     }
-  }
-}
+  }  
+};
 </script>
