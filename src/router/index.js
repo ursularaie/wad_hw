@@ -36,7 +36,7 @@ const routes = [
     path: '/addpost',
     name: 'addpost',
     component: AddPostView,
-    meta: { requiresAuth: true, pageClass: 'post-page' }
+    meta: { requiresAuth: true, pageClass: 'addpost-page' }
   },
   {
     path: '/posts/:id',

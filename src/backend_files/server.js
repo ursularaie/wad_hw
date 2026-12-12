@@ -252,12 +252,17 @@ app.post('/auth/login', async (req, res) => {
             return res.status(401).json({ error: "Incorrect password" });
         }
 
+        const dbUser = user.rows[0];
         //Generate JWT and attach it to an httpOnly cookie
         const token = await generateJWT(user.rows[0].id);
         res
             .status(201)
             .cookie('jwt', token, { maxAge: 6000000, httpOnly: true })
-            .json({ user_id: user.rows[0].id });
+            .json({ 
+                id: dbUser.id,
+                username: dbUser.accountname ?? dbUser.accountName,
+                email: dbUser.email
+            });
 
     } catch (err) {
         res.status(401).json({ error: err.message });

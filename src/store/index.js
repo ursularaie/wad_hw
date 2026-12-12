@@ -97,10 +97,10 @@ export default createStore({
         throw new Error(data.error || 'Login failed');
       }
 
-      commit('setUser', data);
+      commit('setUser', data.user || data);
     },
 
-    async checkAuth({ commit }) {
+    async checkAuth({ state, commit }) {
       try {
         const response = await fetch('http://localhost:3000/auth/authenticate', {
           credentials: 'include'
