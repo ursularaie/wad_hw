@@ -273,7 +273,9 @@ textarea {
 
 
 /* Login card starts here */
-.login-card {
+.login-card,
+.post-card,
+.contact-card {
     background: #c8d6de;
     border-radius: 10px;
     border: 3px solid #755c5c;
@@ -324,6 +326,7 @@ a.forgot-link {
     gap: 12px;
 }
 
+.login-form input[type="text"],
 .login-form input[type="email"],
 .login-form input[type="password"] {
     width: 70%;
@@ -398,8 +401,8 @@ a.forgot-link {
     background-attachment: fixed;
 }
 
-.post-page {
-    background-image: url('../images/postpage.svg');
+.addpost-page {
+    background-image: url('../images/addpostpage.svg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -412,10 +415,20 @@ a.forgot-link {
 }
 
 /* Header color for Add Post page */
-.post-page .header {
+.addpost-page .header {
     background-color: #6a5454;
-    border-bottom: 10px solid #163a6b;
+    border-bottom: 10px solid #F4F3E6;
     
+}
+
+.addpost-page .nav-link{
+    color: #b8d4cc;
+}
+
+.addpost-page .nav-link:hover{
+    background-color: #bbc9cf;
+    color: #5b4545;
+    font-weight: bold;
 }
 
 /* Header color for Login page */
@@ -436,4 +449,64 @@ body,
 #app>div,
 main.container {
     flex: 1;
+}
+
+/*Add post page styling */
+.post-card{
+    background: #d0dee6;
+    border: 4px solid #826c6c;
+}
+
+.post-card>h2{
+    font-size: 32px;
+}
+
+.post-card>h3{
+    font-size: 28px;
+}
+
+/* Adjust width and height specifically for the Add Post input */
+.post-card .login-form input[type="text"],
+.post-card .login-form textarea {
+    width: 100%;       /* wider inside the card (or use px like 300px) */
+    height: 90px; /* taller box; use height: 90px for a fixed height */
+    padding: 10px 12px;
+}
+
+.post-card .login-form textarea::placeholder,
+.post-card .login-form input::placeholder {
+    font-size: 16px;
+    color: #b0b0b0;
+}
+
+/*Contacts page styling*/
+.contact-card{
+    width: 100%;
+    max-width: 650px;
+    padding: 24px 32px;
+}
+
+.contact-card>h2{
+    margin: 0 0 20px 0;
+    font-weight: bold;
+    font-size: 35px;
+}
+
+.contact-card p {
+    margin: 15px 0;
+    font-size: 26px;
+}
+
+
+/* buttons side by side */
+.button-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.button-row .submit-button {
+    margin: 0;
 }
