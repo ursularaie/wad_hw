@@ -27,10 +27,6 @@
             </div>
           </div>
         </div>
-
-        <div class="reset-likes-container" style="text-align: center; margin: 20px 0;">
-          <button class="submit-button" @click="resetLikes">Reset likes</button>
-        </div>
       </div>
 
       <div id="rightside_column"></div>
@@ -49,9 +45,6 @@ export default {
   methods: {
     likePost(index) {
       this.$store.dispatch('likePost', index);
-    },
-    resetLikes() {
-      this.$store.dispatch('resetLikes');
     },
     async handleLogout() {
       try {

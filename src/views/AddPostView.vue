@@ -6,7 +6,7 @@
 
       <form @submit.prevent="handleAddPost" class="login-form">
         <div class="field-group">
-          <input type="text" v-model="body" placeholder="body" required>
+          <input type="text" v-model="body" placeholder="Post body" required>
         </div>
 
         <p v-if="errorMessage" style="color: #d9534f; font-size: 13px;">

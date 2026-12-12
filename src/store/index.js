@@ -24,11 +24,6 @@ export default createStore({
         state.posts[index].likes++;
       }
     },
-    resetLikes(state) {
-      state.posts.forEach(post => {
-        post.likes = 0;
-      });
-    },
     setUser(state, user) {
       state.user = user;
     }
@@ -36,9 +31,6 @@ export default createStore({
   actions: {
     likePost({ commit }, index) {
       commit('likePost', index);
-    },
-    resetLikes({ commit }) {
-      commit('resetLikes');
     },
 
     async signup({ commit }, payload) {

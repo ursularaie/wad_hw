@@ -45,7 +45,7 @@ export default {
       });
       this.$router.push('/');
     } catch (err) {
-      this.loginErrors.push(err.message || 'Invalid email or password');
+      this.errorMessage = err.message;
     }
   }
 }
