@@ -4,7 +4,7 @@
       <h2>Welcome to PostIt</h2>
       <h3>Create an account</h3>
 
-      <form @submit.prevent="handleSignup" class="login-form">
+      <form @submit.prevent="handleSignUp" class="login-form">
         <div class="field-group">
           <input type="text" v-model="username" placeholder="Username" maxlength="20" required>
         </div>
@@ -14,9 +14,6 @@
         <div class="field-group">
           <input type="password" v-model="password" placeholder="Password" required>
         </div>
-        <div class="field-group">
-          <input type="text" v-model="username" placeholder="Username" required>
-        </div>
 
         <div v-if="passwordErrors.length > 0" style="color: #d9534f; font-size: 13px; text-align: left; width: 80%;">
           <p>the password is not valid -</p>
@@ -25,7 +22,7 @@
           </ul>
         </div>
 
-        <button type="submit" class="submit-button" @click="SignUp">Sign up</button>
+        <button type="submit" class="submit-button">Sign up</button>
       </form>
     </section>
   </main>
@@ -39,7 +36,6 @@ export default {
       username: '',
       email: '',
       password: '',
-      username: '',
       passwordErrors: []
     }
   },
@@ -72,7 +68,7 @@ export default {
       return errors.length === 0;
     },
 
-    SignUp() {
+    handleSignUp() {
       if (!this.validatePassword()) return;
 
       var signupInfo = {
