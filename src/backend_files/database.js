@@ -2,7 +2,7 @@ const Pool = require('pg').Pool;
 
 const pool = new Pool({
     user: "postgres",
-    password: "algolekt", //add your password
+    password: "", //add your password
     database: "WadHw",
     host: "localhost",
     port: "5432"
