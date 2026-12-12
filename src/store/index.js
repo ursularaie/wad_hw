@@ -92,9 +92,11 @@ export default createStore({
       const response = await fetch(`http://localhost:3000/posts/${id}`, {
       credentials: 'include'
       });
-      const data = await response.json();
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
+
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to fetch post');
+        throw new Error(data.error || `Request failed (${response.status})`);
       }
       return data;
     }

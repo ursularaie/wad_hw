@@ -103,7 +103,12 @@ export default {
       } catch (err) {
         console.error('Error deleting all posts:', err.message);
       }
-    }
+    },
+    openPost(id) {
+      if (id) {
+        this.$router.push(`/posts/${id}`);
+      }
+    },
   },
 
   mounted() {

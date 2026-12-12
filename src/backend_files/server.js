@@ -63,7 +63,7 @@ app.get('/posts/:id', async(req, res) => {
         if (posts.rows.length === 0) {
             return res.status(404).json({ error: "Post not found" });
         }
-        res.json(posts.rows[0]); // accessing the single element we get back
+        return res.json(posts.rows[0]); // accessing the single element we get back
         // The res.json() function sends a JSON response. 
         // This method sends a response (with the correct content-type) that is the parameter 
         // converted to a JSON string using the JSON.stringify() method.
