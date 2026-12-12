@@ -21,7 +21,7 @@ const maxAge = 60 * 60; //unlike cookies, the expiresIn in jwt token is calculat
 
 const generateJWT = (id) => {
     return jwt.sign({ id }, secret, { expiresIn: maxAge })
-        //jwt.sign(payload, secret, [options, callback]), and it returns the JWT as string
+    //jwt.sign(payload, secret, [options, callback]), and it returns the JWT as string
 }
 
 app.listen(port, () => {
@@ -32,7 +32,7 @@ app.listen(port, () => {
 
 
 // Get all posts
-app.get('/posts', async(req, res) => {
+app.get('/posts', async (req, res) => {
     try {
         console.log("Get posts request has arrived...");
         const posts = await pool.query(
@@ -52,7 +52,7 @@ app.get('/posts', async(req, res) => {
 // to fulfill req
 
 // When using this we only need to get event.target.id and pass it to the route
-app.get('/posts/:id', async(req, res) => {
+app.get('/posts/:id', async (req, res) => {
     try {
         console.log("Get a post with route parameter request has arrived...");
         const { id } = req.params;
@@ -76,7 +76,7 @@ app.get('/posts/:id', async(req, res) => {
 // A create path to make new posts aka post.
 //  Also need the user name as it's unique so we can use that to query for user id to attach to post
 // No need to add date as there is a default now() function set for it
-app.post('/posts/newpost', async(req, res) => {
+app.post('/posts/newpost', async (req, res) => {
     try {
         const post = req.body; // Get the post content aka the username and post text
         console.log(req.body);
@@ -100,7 +100,7 @@ app.post('/posts/newpost', async(req, res) => {
 });
 
 // A delete path that deletes all posts in db
-app.delete('/posts', async(req, res) => {
+app.delete('/posts', async (req, res) => {
     try {
         console.log("Delete all posts request has arrived...");
         const deletepost = await pool.query("DELETE FROM posts;");
@@ -112,20 +112,15 @@ app.delete('/posts', async(req, res) => {
 });
 
 // A put/create path to update the post
-app.put('/posts/:id', async(req, res) => {
+app.put('/posts/:id', async (req, res) => {
     try {
         const { id } = req.params;
         const post = req.body;
-        const userRes = await pool.query("SELECT u.id FROM users u WHERE u.accountName = $1", [post.username]) // Find the id that matches username
-        if (userRes.rows.length === 0) { // Just in case if the username is not in users table an error will be returned
-            return res.status(404).json({ error: "User not found" });
-        }
         console.log("update request has arrived");
-        userId = userRes.rows[0].id;
         const updatepost = await pool.query(
-            "UPDATE posts SET (userID, postText) = ($2, $3) WHERE id = $1", [id, userId, post.body]
+            "UPDATE posts SET postText = $2 WHERE id = $1 RETURNING *", [id, post.body]
         ); // Not changing date as technically post was still created on the same date
-        res.json(updatepost);
+        res.json(updatepost.rows[0]);
     } catch (err) {
         console.error(err.message);
         res.status(500).json({ error: "Failed to update post )=" });
@@ -133,7 +128,7 @@ app.put('/posts/:id', async(req, res) => {
 });
 
 // A delete path that deletes specific post
-app.delete('/posts/:id', async(req, res) => {
+app.delete('/posts/:id', async (req, res) => {
     try {
         const { id } = req.params;
         //const post = req.body; // we do not need a body for a delete request
@@ -219,7 +214,7 @@ app.get('/auth/authenticate', async (req, res) => {
                     "SELECT accountName FROM users WHERE id = $1",
                     [userId]
                 );
-                username = userRes.rows[0]?.accountName || null;
+                username = userRes.rows[0]?.accountname || null;
             }
 
             return res.json({
@@ -255,6 +250,7 @@ app.post('/auth/login', async (req, res) => {
         const dbUser = user.rows[0];
         //Generate JWT and attach it to an httpOnly cookie
         const token = await generateJWT(user.rows[0].id);
+        const username = user.rows[0].accountname ?? user.rows[0].accountName;
         res
             .status(201)
             .cookie('jwt', token, { maxAge: 6000000, httpOnly: true })

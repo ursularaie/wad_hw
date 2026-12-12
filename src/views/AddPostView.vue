@@ -28,6 +28,11 @@ export default {
       errorMessage: ''
     }
   },
+  async mounted() {
+    if (!this.$store.getters.isLoggedIn) {
+      await this.$store.dispatch('checkAuth');
+    }
+  },
   methods: {
     async handleAddPost() {
       this.errorMessage = '';

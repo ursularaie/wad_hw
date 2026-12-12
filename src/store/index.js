@@ -32,6 +32,19 @@ export default createStore({
         ...post,
         likes: post.likes || 0
       });
+    },
+    updatePost(state, updatedPost) {
+      const index = state.posts.findIndex(p => String(p.id) === String(updatedPost.id));
+      if (index !== -1) {
+        state.posts[index] = {
+          ...state.posts[index],
+          ...updatedPost,
+          likes: updatedPost.likes ?? state.posts[index].likes ?? 0
+        };
+      }
+    },
+    deletePost(state, postId) {
+      state.posts = state.posts.filter(p => String(p.id) !== String(postId));
     }
   },
   actions: {
@@ -43,7 +56,12 @@ export default createStore({
       if (!body) {
         throw new Error('Post body cannot be empty');
       }
-      const username = state.user?.accountname || state.user?.username;
+      const username = typeof state.user === 'string'
+        ? state.user
+        : state.user?.username || state.user?.accountname || state.user?.accountName;
+      if (!username) {
+        throw new Error('You must be logged in to create a post');
+      }
       console.log('state.user:', state.user);
 
       const response = await fetch('http://localhost:3000/posts/newpost', {
@@ -100,7 +118,7 @@ export default createStore({
       commit('setUser', data.user || data);
     },
 
-    async checkAuth({ state, commit }) {
+    async checkAuth({ commit }) {
       try {
         const response = await fetch('http://localhost:3000/auth/authenticate', {
           credentials: 'include'
@@ -116,7 +134,10 @@ export default createStore({
           data.user?.accountName ||
           null;
         if (data.authenticated && username) {
-          commit('setUser', username);
+          commit('setUser', {
+            username,
+            user_id: data.user_id ?? null
+          });
           return true;
         }
         commit('setUser', null);
@@ -128,7 +149,7 @@ export default createStore({
     },
     async fetchPostById(_, id) {
       const response = await fetch(`http://localhost:3000/posts/${id}`, {
-      credentials: 'include'
+        credentials: 'include'
       });
       const text = await response.text();
       const data = text ? JSON.parse(text) : {};
@@ -137,6 +158,55 @@ export default createStore({
         throw new Error(data.error || `Request failed (${response.status})`);
       }
       return data;
+    },
+    async updatePost({ commit, state }, { id, body }) {
+      if (!body) {
+        throw new Error('Post body cannot be empty');
+      }
+
+      const username = typeof state.user === 'string'
+        ? state.user
+        : state.user?.username || state.user?.accountname || state.user?.accountName;
+
+      if (!username) {
+        throw new Error('You must be logged in to update a post');
+      }
+
+      const response = await fetch(`http://localhost:3000/posts/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ body })
+      });
+
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not update post');
+      }
+
+      commit('updatePost', {
+        ...(typeof data === 'object' && !Array.isArray(data) ? data : {}),
+        id,
+        posttext: data.posttext ?? body,
+        body
+      });
+    },
+    async deletePost({ commit }, id) {
+      const response = await fetch(`http://localhost:3000/posts/${id}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not delete post');
+      }
+
+      commit('deletePost', id);
     }
   }
 })
