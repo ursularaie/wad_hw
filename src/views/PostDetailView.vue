@@ -1,7 +1,7 @@
 <template>
   <main class="container addpost-page">
     <section class="post-card">
-      <h3>A Post</h3>
+      <h3>Post Details</h3>
 
       <form @submit.prevent="handleUpdate" class="login-form">
         <div class="field-group">
