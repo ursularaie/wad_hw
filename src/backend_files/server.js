@@ -76,6 +76,7 @@ app.get('/posts/:id', async(req, res) => {
 app.post('/posts/newpost', async(req, res) => {
     try {
         const post = req.body; // Get the post content aka the username and post text
+        console.log(req.body);
         console.log("Post request has arrived...");
         const userRes = await pool.query("SELECT u.id FROM users u WHERE u.accountName = $1", [post.username]) // Find the id that matches username
         if (userRes.rows.length === 0) { // Just in case if the username is not in users table an error will be returned
@@ -188,30 +189,44 @@ app.post('/auth/signup', async (req, res) => {
 // has made the post and therefore have the right to delete the post. (PURELY AUTHENTICATION GET)
 app.get('/auth/authenticate', async (req, res) => {
     console.log('authentication request has been arrived');
-    const token = req.cookies.jwt; 
-    let authenticated = false;
+    const token = req.cookies.jwt;
+
+    if (!token) {
+        console.log('Author is not authenticated');
+        return res.json({ authenticated: false, username: null });
+    }
 
     try {
-        if (token) { // Checking if the token EXISTS
-            // jwt.verify(token, secretOrPublicKey, [options, callback])
-            await jwt.verify(token, secret, (err) => { // Token exists, now we try to verify
-                if (err) { //Not then invalid
-                    console.log(err.message);
-                    console.log('Token is not verified');
-                    res.send({ "authenticated": authenticated }); // authenticated = false
-                } else { // Token exists and is verified
-                    console.log('author is authenticated');
-                    authenticated = true;
-                    res.send({ "authenticated": authenticated }); // authenticated = true
-                }
+        jwt.verify(token, secret, async (err, decodedToken) => {
+            if (err) {
+                console.log(err.message);
+                console.log('Token is not verified');
+                return res.json({ authenticated: false, username: null });
+            }
+
+            console.log('author is authenticated');
+
+            // Option A: If your JWT payload already contains username or accountName
+            let username = decodedToken?.username || decodedToken?.accountName || null;
+
+            // Option B: If your JWT payload contains `id` (or `userId`), look up accountName in DB
+            if (!username && (decodedToken?.id || decodedToken?.userId)) {
+                const userId = decodedToken.id || decodedToken.userId;
+                const userRes = await pool.query(
+                    "SELECT accountName FROM users WHERE id = $1",
+                    [userId]
+                );
+                username = userRes.rows[0]?.accountName || null;
+            }
+
+            return res.json({
+                authenticated: true,
+                username
             });
-        } else { // When token does not exist
-            console.log('Author is not authenticated');
-            res.send({ "authenticated": authenticated }); // authenticated = false
-        }
+        });
     } catch (err) {
         console.error(err.message);
-        res.status(400).send(err.message);
+        return res.status(400).json({ authenticated: false, username: null, error: err.message });
     }
 });
 

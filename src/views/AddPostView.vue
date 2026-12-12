@@ -33,8 +33,7 @@ export default {
       this.errorMessage = '';
       try {
         await this.$store.dispatch('addPost', {
-          body: this.body.trim(),
-          date: new Date().toISOString()
+          body: this.body.trim()
         });
         this.$router.push('/');
       } catch (err) {

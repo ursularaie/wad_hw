@@ -26,11 +26,44 @@ export default createStore({
     },
     setUser(state, user) {
       state.user = user;
+    },
+    addPost(state, post) {
+      state.posts.unshift({
+        ...post,
+        likes: post.likes || 0
+      });
     }
   },
   actions: {
     likePost({ commit }, index) {
       commit('likePost', index);
+    },
+
+    async addPost({ commit, state }, { body }) {
+      if (!body) {
+        throw new Error('Post body cannot be empty');
+      }
+      const username = state.user?.accountname || state.user?.username;
+      console.log('state.user:', state.user);
+
+      const response = await fetch('http://localhost:3000/posts/newpost', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          body,
+          username
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not add post');
+      }
+
+      commit('addPost', data);
+
     },
 
     async signup({ commit }, payload) {
@@ -77,8 +110,13 @@ export default createStore({
           return false;
         }
         const data = await response.json();
-        if (data.authenticated) {
-          commit('setUser', data.user || { authenticated: true });
+        const username =
+          data.username ||
+          data.user?.username ||
+          data.user?.accountName ||
+          null;
+        if (data.authenticated && username) {
+          commit('setUser', username);
           return true;
         }
         commit('setUser', null);
