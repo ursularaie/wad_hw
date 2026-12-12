@@ -4,6 +4,11 @@
       <div id="leftside_column"></div>
 
       <div class="center-column">
+       
+        <div class="logout-container" style="text-align: center; margin: 16px 0;">
+            <button class="submit-button" @click="handleLogout">Logout</button>
+        </div>
+
         <div id="posts">
           <div class="post" v-for="(post, index) in posts" :key="index">
             <div class="post_header">
@@ -41,12 +46,22 @@ export default {
       return this.$store.getters.allPosts;
     }
   },
-  methods: { // these commits need to be in actions and instead of these need to be the actions like act; there is an example for it in praks materials
+  methods: {
     likePost(index) {
       this.$store.dispatch('likePost', index);
     },
     resetLikes() {
       this.$store.dispatch('resetLikes');
+    },
+    async handleLogout() {
+      try {
+        await fetch('http://localhost:3000/auth/logout', {
+          method: 'GET',
+          credentials: 'include'
+        });
+      } finally {
+        this.$router.push('/login');
+      }
     }
   },
   mounted() {
