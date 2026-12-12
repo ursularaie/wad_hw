@@ -23,8 +23,8 @@
     <div v-if="isAuthenticated" class="profile-container" @click="toggleDropdown">
       <img src="../assets/images/account.png" alt="profile" class="avatar" id="avatar-button">
       <div id="dropdown-menu" class="dropdown-menu" :class="{ hidden: isDropdownHidden }">
-        <p class="dropdown-name">John Doe</p>
-        <p class="dropdown-email">john.doe@ut.ee</p>
+        <p class="dropdown-name">{{ currentUser?.username || currentUser?.accountName || 'User' }}</p>
+        <p class="dropdown-email">{{ currentUser?.email || '' }}</p>
         <a href="#" @click.prevent="handleLogout" class="dropdown-logout">Logout</a>
       </div>
     </div>
